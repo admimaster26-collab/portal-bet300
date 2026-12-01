@@ -1889,6 +1889,7 @@ function renderHome() {
     </button>
     <button class="row-btn" onclick="goClave()"><span class="rb-ico">🔑</span> Reiniciar clave de juego <span class="rb-arrow">›</span></button>
     ${renderBonoBienvenidaCard()}
+    ${renderAvisosCard()}
     <div class="flow-note" style="margin-top:14px">💬 ¿Dudas? Tenés <b>Chat</b> y <b>Estado</b> siempre a mano en la barra de abajo.</div>`}`;
     updateUnreadUI();
 }
@@ -3381,6 +3382,22 @@ function renderBonoBienvenidaCard() {
     ${cierre}
   </div>`;
 }
+// Tarjeta fija de app + notificaciones, INDEPENDIENTE de las promos.
+// Con promo activa, los botones los ofrece la tarjeta de bono; sin promo, los ofrece esta.
+function renderAvisosCard() {
+    if (state.promoActiva)
+        return "";
+    const e = bonoBienvenidaEstado();
+    const bI = !e.app ? `<button class="action-btn" style="margin-top:8px" onclick="instalarAppPromo()">📱 Instalar la app</button>` : "";
+    const bN = !e.push ? `<button class="action-btn secondary-btn" style="margin-top:8px" onclick="activarNotisPromo()">🔔 Activar notificaciones</button>` : "";
+    if (!bI && !bN)
+        return "";
+    return `<div class="form-card" style="margin-top:12px;border:1px solid rgba(124,196,255,.2)">
+      <div style="font-weight:800;font-size:14px">📲 Mejorá tu experiencia</div>
+      <div class="screen-desc" style="margin:4px 0 6px">Instalá la app y activá las notificaciones para enterarte al instante de tus cargas y retiros.</div>
+      ${bI}${bN}
+    </div>`;
+}
 async function instalarAppPromo() {
     if (window._deferredInstallPrompt) {
         try {
@@ -3397,7 +3414,7 @@ async function instalarAppPromo() {
                         rpc("landing_marcar_app_instalada", { p_pc_codigo: state.pcCodigo, p_usuario: state.usuario });
                 }
                 catch (_e) { }
-                toast("✅ ¡App instalada! Sumaste +20% a tu bono.");
+                toast(state.promoActiva ? "✅ ¡App instalada! Sumaste +20% a tu bono." : "✅ ¡App instalada!");
             }
             else {
                 toast("Podés instalarla cuando quieras desde este botón para sumar +20%.");
@@ -3434,7 +3451,7 @@ async function activarNotisPromo() {
                 await subscribePush();
             }
             catch (_e) { }
-            toast("🔔 ¡Notificaciones activas! Sumaste +10% a tu bono.");
+            toast(state.promoActiva ? "🔔 ¡Notificaciones activas! Sumaste +10% a tu bono." : "🔔 ¡Notificaciones activas!");
         }
         else if (perm === "denied") {
             toast("Están bloqueadas. Activalas desde los permisos del navegador para sumar el +10%.");
